@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adicionar à Lista</title>
+  <style>
+    :root {
+      --bg: #f6fbef;
+      --panel: #b6d8a7;
+      --input-bg: #fef9d5;
+      --accent: #61c77b;
+      --accent-deep: #2f8446;
+      --text: #154218;
+      --shadow: rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background-color: var(--panel);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 400px;
+      box-shadow: 4px 4px 10px var(--shadow);
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: bold;
+      color: var(--text);
+      display: block;
+      margin-top: 1rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.3rem;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--input-bg);
+      font-size: 1rem;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      flex: 1;
+      margin: 0 0.25rem;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .limpar {
+      background-color: #fce7a7;
+      color: #000;
+    }
+
+    .adicionar {
+      background-color: #60c270;
+      color: #fff;
+    }
+
+    .sair {
+      background-color: #10451d;
+      color: #fff;
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    .mascote {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      width: 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Adicionar à Lista</h1>
+
+    <label for="item">Item</label>
+    <input type="text" id="item">
+
+    <label for="quantidade">Quantidade</label>
+    <input type="number" id="quantidade" min="1" oninput="this.value = this.value.replace(/[^\d]/g, '')">
+
+    <label for="prioridade">Prioridade</label>
+    <select id="prioridade">
+      <option value="" selected disabled>Selecione a prioridade</option>
+      <option value="média">Média</option>
+      <option value="alta">Alta</option>
+      <option value="baixa">Baixa</option>
+    </select>
+
+    <div class="buttons">
+      <button class="limpar" onclick="limparCampos()">Limpar</button>
+      <button class="adicionar" onclick="adicionarItem()">Adicionar</button>
+    </div>
+
+    <button class="sair" onclick="window.location.href='telainicial.html'">Sair</button>
+
+    <img src="Mascote%20Jia%20(1).png" alt="Mascote" class="mascote">
+  </div>
+
+  <script>
+    function limparCampos() {
+      document.getElementById('item').value = '';
+      document.getElementById('quantidade').value = '';
+      document.getElementById('prioridade').selectedIndex = 0;
+    }
+
+    function adicionarItem() {
+      const item = document.getElementById('item').value.trim();
+      const quantidade = document.getElementById('quantidade').value.trim();
+      const prioridade = document.getElementById('prioridade').value;
+
+      if (item === '' || quantidade === '' || isNaN(quantidade) || Number(quantidade) < 1 || prioridade === '') {
+        alert('Preencha todos os campos corretamente!');
+        return;
+      }
+
+      alert('Item adicionado à lista com sucesso!');
+      limparCampos();
+    }
+  </script>
+</body>
+
+</html>

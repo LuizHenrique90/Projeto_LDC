@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Estoque de Itens de Casa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f9fceb;
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      width: 90%;
+      height: 90%;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background-color: #6cc47f;
+      padding: 20px 10px;
+      width: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 30px 0 0 30px;
+    }
+
+    .btn {
+      background-color: #fff6d9;
+      color: #000;
+      font-weight: bold;
+      font-size: 20px;
+      border: none;
+      border-radius: 25px;
+      padding: 15px 25px;
+      margin: 10px 0;
+      width: 90%;
+      cursor: pointer;
+      box-shadow: 0 4px #4a8b63;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-voltar {
+      background-color: #084b2d;
+      color: #fff;
+      margin-top: auto;
+    }
+
+    .main {
+      background-color: #0e4e30;
+      color: white;
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      color: black;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background-color: #d1f5d3;
+    }
+
+    .filtro-box {
+      background-color: #d1f5d3;
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      display: none;
+      color: black;
+    }
+
+    .filtro-box label {
+      margin-right: 10px;
+    }
+
+    .filtro-box select {
+      padding: 5px;
+    }
+
+    /* Modal de Edição */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border: 2px solid #084b2d;
+      border-radius: 15px;
+      padding: 20px;
+      z-index: 10;
+      width: 400px;
+    }
+
+    .modal h3 {
+      margin-top: 0;
+    }
+
+    .modal label {
+      display: block;
+      margin-top: 10px;
+    }
+
+    .modal input, .modal select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+    }
+
+    .modal .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.4);
+      z-index: 5;
+    }
+
+    .remove-btn {
+      background-color: red;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 15px;
+    }
+
+    .editable-name {
+      cursor: pointer;
+      text-decoration: underline;
+      color: #007700;
+    }
+
+    .editable-name:hover {
+      color: #004400;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- MENU LATERAL -->
+  <div class="sidebar">
+    <button class="btn" onclick="toggleFiltro()">Filtrar</button>
+    <button class="btn" onclick="limparEstoque()">Limpar</button>
+    <button class="btn" id="btnEdicao" onclick="ativarModoEdicao()">Editar</button>
+    <button class="btn btn-voltar" onclick="voltar()">Voltar</button>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="main">
+    <h1>Estoque</h1>
+
+    <!-- Filtro -->
+    <div class="filtro-box" id="filtroBox">
+      <label for="filtro">Filtrar por:</label>
+      <select id="filtro" onchange="aplicarFiltro()">
+        <option value="">--Selecione--</option>
+        <option value="nome">Nome</option>
+        <option value="quantidade">Quantidade</option>
+        <option value="validade">Validade</option>
+        <option value="Frutas e Verduras">Frutas e Verduras</option>
+        <option value="Produtos de Limpeza">Produtos de Limpeza</option>
+        <option value="Comidas">Comidas</option>
+        <option value="Bebidas">Bebidas</option>
+        <option value="Doces">Doces</option>
+      </select>
+    </div>
+
+    <!-- TABELA -->
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Quantidade</th>
+          <th>Validade</th>
+          <th>Categoria</th>
+        </tr>
+      </thead>
+      <tbody id="estoqueTabela">
+        <tr><td>Maçã</td><td>10</td><td>2025-08-09</td><td>Frutas e Verduras</td></tr>
+        <tr><td>Sabão</td><td>6</td><td>2026-02-15</td><td>Produtos de Limpeza</td></tr>
+        <tr><td>Refrigerante</td><td>12</td><td>2025-12-01</td><td>Bebidas</td></tr>
+        <tr><td>Biscoito</td><td>8</td><td>2025-11-21</td><td>Doces</td></tr>
+        <tr><td>Arroz</td><td>3</td><td>2025-12-10</td><td>Comidas</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL DE EDIÇÃO -->
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modalEdicao">
+  <h3>Editar Item</h3>
+  <div id="formContainer"></div>
+  <div class="actions">
+    <button class="btn" onclick="salvarEdicaoAtual()">Salvar</button>
+    <button class="btn" onclick="fecharModal()">Fechar</button>
+  </div>
+</div>
+
+<script>
+  let edicaoAtiva = false;
+  let indexAtual = null;
+
+  function toggleFiltro() {
+    const box = document.getElementById('filtroBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function aplicarFiltro() {
+    const filtro = document.getElementById("filtro").value;
+    const tabela = document.getElementById("estoqueTabela");
+    const linhas = Array.from(tabela.getElementsByTagName("tr"));
+
+    linhas.forEach(row => row.style.display = "");
+
+    if (filtro === "") return;
+
+    const colIndex = {
+      nome: 0,
+      quantidade: 1,
+      validade: 2,
+      categoria: 3
+    };
+
+    if (colIndex[filtro] !== undefined) {
+      const index = colIndex[filtro];
+
+      linhas.sort((a, b) => {
+        let valA = a.children[index].innerText;
+        let valB = b.children[index].innerText;
+
+        if (filtro === "quantidade") {
+          valA = Number(valA);
+          valB = Number(valB);
+        } else {
+          valA = valA.toLowerCase();
+          valB = valB.toLowerCase();
+        }
+
+        return valA > valB ? 1 : -1;
+      });
+
+      linhas.forEach(row => tabela.appendChild(row));
+    } else {
+      linhas.forEach(row => {
+        if (row.children[3].innerText !== filtro) {
+          row.style.display = "none";
+        }
+      });
+    }
+  }
+
+  function limparEstoque() {
+    if (confirm("Tem certeza que deseja limpar o estoque?")) {
+      document.getElementById("estoqueTabela").innerHTML = "";
+    }
+  }
+
+  function ativarModoEdicao() {
+    const btn = document.getElementById("btnEdicao");
+    const tabela = document.getElementById("estoqueTabela");
+    const linhas = tabela.getElementsByTagName("tr");
+
+    if (!edicaoAtiva) {
+      Array.from(linhas).forEach((linha, i) => {
+        const nomeCell = linha.children[0];
+        nomeCell.classList.add("editable-name");
+        nomeCell.setAttribute("onclick", `editarItem(${i})`);
+      });
+      btn.textContent = "Parar Edição";
+      edicaoAtiva = true;
+    } else {
+      Array.from(linhas).forEach((linha) => {
+        const nomeCell = linha.children[0];
+        nomeCell.classList.remove("editable-name");
+        nomeCell.removeAttribute("onclick");
+      });
+      btn.textContent = "Editar";
+      edicaoAtiva = false;
+    }
+  }
+
+  function editarItem(index) {
+    indexAtual = index;
+    const tabela = document.getElementById("estoqueTabela");
+    const linha = tabela.rows[index];
+
+    const nome = linha.children[0].innerText;
+    const qtd = linha.children[1].innerText;
+    const validade = linha.children[2].innerText;
+    const categoria = linha.children[3].innerText;
+
+    const container = document.getElementById("formContainer");
+    container.innerHTML = `
+      <label>Nome: <strong>${nome}</strong></label>
+      <label>Quantidade: <input type="number" id="editQtd" value="${qtd}"></label>
+      <label>Validade: <input type="date" id="editVal" value="${validade}"></label>
+      <label>Categoria: 
+        <select id="editCat">
+          <option${categoria === "Frutas e Verduras" ? " selected" : ""}>Frutas e Verduras</option>
+          <option${categoria === "Produtos de Limpeza" ? " selected" : ""}>Produtos de Limpeza</option>
+          <option${categoria === "Comidas" ? " selected" : ""}>Comidas</option>
+          <option${categoria === "Bebidas" ? " selected" : ""}>Bebidas</option>
+          <option${categoria === "Doces" ? " selected" : ""}>Doces</option>
+        </select>
+      </label>
+      <button class="remove-btn" onclick="removerItem(${index})">Remover Item</button>
+    `;
+
+    document.getElementById("modalEdicao").style.display = "block";
+    document.getElementById("overlay").style.display = "block";
+  }
+
+  function salvarEdicaoAtual() {
+    if (indexAtual === null) return;
+    const tabela = document.getElementById("estoqueTabela");
+    const linha = tabela.rows[indexAtual];
+
+    const qtd = document.getElementById("editQtd").value;
+    const validade = document.getElementById("editVal").value;
+    const categoria = document.getElementById("editCat").value;
+
+    linha.cells[1].innerText = qtd;
+    linha.cells[2].innerText = validade;
+    linha.cells[3].innerText = categoria;
+
+    fecharModal();
+  }
+
+  function removerItem(index) {
+    const tabela = document.getElementById("estoqueTabela");
+    tabela.deleteRow(index);
+    fecharModal();
+  }
+
+  function fecharModal() {
+    document.getElementById("modalEdicao").style.display = "none";
+    document.getElementById("overlay").style.display = "none";
+    indexAtual = null;
+  }
+
+  function voltar() {
+    window.location.href = "telainicial.html";
+  }
+</script>
+
+</body>
+</html>

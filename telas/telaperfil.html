@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil do Usuário</title>
+  <style>
+    body {
+      background-color: #f9f9e7;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .perfil-container {
+      background-color: #fdfbe4;
+      border: 10px solid #5cc177;
+      border-radius: 30px;
+      padding: 2rem;
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .foto {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background-color: #014a1c;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .info {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .info input {
+      padding: 0.5rem;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 15px;
+      width: 300px;
+      background-color: white;
+    }
+    .botoes {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+    .botoes button {
+      padding: 0.7rem 1.5rem;
+      font-weight: bold;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .botoes .voltar {
+      background-color: white;
+      color: #014a1c;
+    }
+    .botoes .editar {
+      background-color: #014a1c;
+      color: white;
+    }
+    #editarModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fdfbe4;
+      padding: 2rem;
+      border-radius: 20px;
+      width: 400px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .modal-content input {
+      padding: 0.6rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+    }
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+    }
+    .modal-buttons button {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="perfil-container">
+    <div class="foto" onclick="document.getElementById('upload').click()">
+      <img id="avatar" src="https://img.icons8.com/ios-filled/100/user.png" alt="foto">
+    </div>
+    <input type="file" id="upload" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+    <div class="info">
+      <input type="text" id="nome" value="Usuario Exemplo" disabled>
+      <input type="password" id="senha" value="senha123" disabled>
+      <input type="email" id="email" value="usuario@email.com" disabled>
+      <div class="botoes">
+        <button class="voltar" onclick="voltar()">Voltar</button>
+        <button class="editar" onclick="abrirModal()">Editar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de edição -->
+  <div id="editarModal">
+    <div class="modal-content">
+      <span class="close" onclick="fecharModal()">&times;</span>
+      <label>Nome:</label>
+      <input type="text" id="editNome">
+      <label>Senha:</label>
+      <input type="text" id="editSenha">
+      <label>Email:</label>
+      <input type="email" id="editEmail">
+      <div class="modal-buttons">
+        <button onclick="salvarDados()">Salvar</button>
+        <button onclick="fecharModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Carrega imagem do localStorage, se houver
+    window.onload = function () {
+      const savedImage = localStorage.getItem("userPhoto");
+      if (savedImage) document.getElementById("avatar").src = savedImage;
+    };
+
+    function handleImageUpload(event) {
+      const image = document.getElementById("avatar");
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        image.src = reader.result;
+        localStorage.setItem("userPhoto", reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function abrirModal() {
+      document.getElementById("editarModal").style.display = "flex";
+      document.getElementById("editNome").value = document.getElementById("nome").value;
+      document.getElementById("editSenha").value = document.getElementById("senha").value;
+      document.getElementById("editEmail").value = document.getElementById("email").value;
+    }
+
+    function fecharModal() {
+      document.getElementById("editarModal").style.display = "none";
+    }
+
+    function salvarDados() {
+      const novoEmail = document.getElementById("editEmail").value;
+      const novaSenha = document.getElementById("editSenha").value;
+
+      if (!novoEmail.endsWith("@gmail.com")) {
+        alert("O e-mail deve terminar com '@gmail.com'.");
+        return;
+      }
+
+      if (novaSenha.length < 8) {
+        alert("A senha deve ter pelo menos 8 caracteres.");
+        return;
+      }
+
+      // Salvar os dados
+      document.getElementById("nome").value = document.getElementById("editNome").value;
+      document.getElementById("senha").value = novaSenha;
+      document.getElementById("email").value = novoEmail;
+
+      fecharModal();
+      alert("Dados atualizados!");
+    }
+
+    function voltar() {
+      window.location.href = "telainicial.html";
+    }
+  </script>
+</body>
+</html>

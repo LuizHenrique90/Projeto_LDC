@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto LDC - Cadastro de Item</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cherry Bomb One', cursive;
+      background-color: #65c67a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .header img {
+      height: 50px;
+      margin-right: 10px;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      color: #003d00;
+    }
+
+    .form-box {
+      background-color: #003d00;
+      border-radius: 30px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group input,
+    .form-group select {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: 1.5rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 30px;
+      width: 100%;
+      background-color: #c7fbd4;
+      color: #003d00;
+    }
+
+    .form-group .delete-btn {
+      background-color: #c7fbd4;
+      border-radius: 50%;
+      margin-left: 10px;
+      width: 50px;
+      height: 50px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-group .delete-btn img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 2rem;
+    }
+
+    .buttons button {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: 1.5rem;
+      padding: 0.8rem 2rem;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      background-color: #003d00;
+      color: #ffffff;
+    }
+
+    .list-btn {
+      background-color: #fdfbe4;
+      color: #003d00;
+    }
+
+    .back-btn {
+      background-color: #003d00;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <!-- Coloque aqui a imagem do dinossauro -->
+    <img src="/imagens/dino.png" alt="Dino">
+    <h1>Cadastro de Item</h1>
+  </div>
+
+  <div class="form-box">
+    <div class="form-group">
+      <input type="text" id="nomeItem" placeholder="Nome do item">
+      <button class="delete-btn" onclick="document.getElementById('nomeItem').value = ''">
+        <img src="https://img.icons8.com/ios-filled/50/000000/delete-forever.png" alt="Deletar">
+      </button>
+    </div>
+
+    <div class="form-group">
+      <select id="categoriaItem">
+        <option value="">Categoria</option>
+        <option value="bebida">Bebida</option>
+        <option value="fruta">Fruta</option>
+        <option value="legume">Legume</option>
+        <option value="enlatado">Enlatado</option>
+        <option value="laticinio">Laticínio</option>
+        <option value="processado">Processado</option>
+        <option value="ultraprocessado">Ultraprocessado</option>
+        <option value="derivado">Derivados Animais</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button class="add-btn" onclick="adicionarItem()">Adicionar</button>
+      <button class="list-btn" onclick="listarItens()">Listar</button>
+      <button class="back-btn" onclick="voltar()">Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    function adicionarItem() {
+      const nome = document.getElementById('nomeItem').value.trim();
+      const categoria = document.getElementById('categoriaItem').value;
+      if (!nome || !categoria) {
+        alert('Preencha o nome e escolha uma categoria.');
+        return;
+      }
+      // Aqui você pode salvar no banco ou localStorage
+      alert(`Item "${nome}" da categoria "${categoria}" adicionado!`);
+      document.getElementById('nomeItem').value = '';
+      document.getElementById('categoriaItem').value = '';
+    }
+
+    function listarItens() {
+      window.location.href = 'listar.html';
+    }
+
+    function voltar() {
+      window.location.href = 'telainicial.html';
+    }
+  </script>
+</body>
+</html>
